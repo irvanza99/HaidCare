@@ -152,10 +152,10 @@ ol.langkah{padding-left:20px;font-size:14px}ol.langkah li{margin-bottom:12px}
 <template id="tplPasang"><div class="note"><p><b>Siapkan dulu:</b> laptop atau komputer (jangan HP), peramban Chrome, dan satu akun Google milik madrasah. Waktu sekitar 15 menit. Cukup dilakukan <b>sekali</b>.</p></div>
 <div class="note warn"><p>Agar tidak salah akun, buka <b>jendela samaran</b> (Ctrl+Shift+N) lalu login <b>hanya satu</b> akun Google.</p></div>
 
-<div class="note"><p><b>Sudah menerima tautan salin spreadsheet templat?</b> Klik <b>Buat salinan</b>, buka <b>Ekstensi → Apps Script</b>, lalu langsung ke langkah B.</p></div>
-<h3>A. Buat spreadsheet dan tempel kode</h3>
+<h3>A. Buat folder, spreadsheet, lalu tempel kode</h3>
 <ol class="langkah">
-<li>Ketik <b>sheets.new</b> di kolom alamat, tekan Enter. Klik judul di kiri atas, beri nama <b>HaidCare Madrasah</b>. Jangan dibagikan kepada siapa pun.</li>
+<li>Buka <b>drive.google.com</b>. Klik <b>+ Baru (New) → Folder baru</b>, beri nama <b>HaidCare (RAHASIA)</b>, lalu klik <b>Buat</b>.</li>
+<li><b>Buka folder itu</b> (klik dua kali). Klik <b>+ Baru → Google Spreadsheet</b>. Klik judul di kiri atas, beri nama <b>HaidCare Madrasah</b>. Folder dan spreadsheet ini jangan dibagikan kepada siapa pun, termasuk petugas.</li>
 <li>Klik menu <b>Ekstensi → Apps Script</b>. Tab baru terbuka berisi file <b>Code.gs</b>.</li>
 <li>Klik di dalam kotak kode, tekan <b>Ctrl+A</b> lalu <b>Delete</b> sampai kosong. Klik tombol di bawah, kembali ke Apps Script, tekan <b>Ctrl+V</b>.<br>{KODE_GS}</li>
 <li>Klik ikon <b>roda gigi (Setelan Project)</b> di kiri. Centang <b>Tampilkan file manifes "appsscript.json" di editor</b>.</li>
@@ -193,6 +193,8 @@ ol.langkah{padding-left:20px;font-size:14px}ol.langkah li{margin-bottom:12px}
 <li>Isi <b>kode aktivasi</b>, nama madrasah, dan buat akun admin.</li>
 <li>Buat kelas, masukkan siswi, lalu buat akun petugas.</li>
 </ol>
+
+<p class="mu">Cadangan otomatis tersimpan di folder "HaidCare Backup (RAHASIA)" pada Drive Saya. Folder itu boleh dipindahkan ke dalam folder HaidCare.</p>
 
 <h3>E. Jika ada kendala</h3>
 <details><summary>Salah centang atau ada izin yang tertinggal</summary><p>Buka <b>myaccount.google.com/connections</b>, pilih proyek HaidCare, hapus aksesnya. Jalankan lagi PASANG_HAIDCARE dan pilih semua izin.</p></details>
