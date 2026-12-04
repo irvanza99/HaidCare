@@ -65,6 +65,7 @@ svg.grafik{width:100%;height:auto}
 #hcm input{width:100%;padding:10px;border:1px solid var(--grs);border-radius:8px;font:inherit}
 #hcm .b{display:inline-block;margin:10px 6px 0 0;padding:10px 14px;border:0;border-radius:10px;background:var(--u);color:#fff;font:inherit;cursor:pointer;text-decoration:none}
 #hcm .b.s{background:var(--um);color:var(--u)}#hcm .b:disabled{opacity:.5}
+#hcm textarea{width:100%;font:11px/1.4 ui-monospace,Consolas,monospace;border:1px solid var(--grs);border-radius:8px;padding:8px;background:#f6f2fb}
 #hcm pre{background:#f6f2fb;border-radius:8px;padding:8px;font-size:12px;white-space:pre-wrap;max-height:180px;overflow:auto}
 #hcm ol{padding-left:20px;font-size:14px}#hcm code{background:#efe6f9;padding:1px 5px;border-radius:4px;word-break:break-all}
 </style>
@@ -132,8 +133,33 @@ var HC = (function () {
     K.innerHTML = '<h3>Koneksi server</h3><p class="kecil">Aplikasi ini bisa dihubungkan ke server HaidCare mana pun. Pengaturan disimpan di browser ini.</p>' +
       '<label>Alamat server (berakhiran /exec)</label><input id="u" value="' + esc(g('hc_url')) + '" placeholder="https://script.google.com/macros/s/.../exec">' +
       '<label>Google Client ID (yang dipakai server ini)</label><input id="c" value="' + esc(cid()) + '" placeholder="xxxx.apps.googleusercontent.com">' +
+      '<details style="margin-top:12px"><summary class="kecil"><b>Belum punya alamat server? Cara mendapatkannya</b></summary><div class="kecil">' +
+      '<p><b>Petugas:</b> minta alamat server dan Client ID kepada admin madrasah.</p>' +
+      '<p><b>Admin:</b> tekan <b>Buat server baru</b> di bawah. Server dibuat otomatis dan alamatnya ditampilkan di akhir.</p>' +
+      '<p><b>Pasang manual lewat kode Apps Script:</b></p><ol>' +
+      '<li>Salin seluruh kode di kotak <b>Code.gs</b> di bawah langkah-langkah ini (Client ID dari kolom di atas sudah dimasukkan).</li>' +
+      '<li>Buka <a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">script.google.com</a> (proyek baru). Hapus isi <code>Code.gs</code>, lalu tempel kodenya.</li>' +
+      '<li>Klik ikon roda gigi <b>Project Settings</b> di kiri, centang <b>Show "appsscript.json" manifest file in editor</b>. Kembali ke <b>Editor</b>, buka <code>appsscript.json</code>, hapus isinya, lalu tempel isi kotak <b>appsscript.json</b> di bawah.</li>' +
+      '<li>Simpan (Ctrl+S). Di menu pilihan fungsi di atas editor pilih <code>pasangHaidCare</code>, klik <b>Run</b>, lalu <i>Review permissions</i> → pilih akun → <i>Lanjutan</i> → <i>Izinkan</i>. Langkah ini membuat database di Google Drive Anda. Jalankan juga <code>pasangBackupHarian</code> dengan cara yang sama.</li>' +
+      '<li>Klik <b>Deploy → New deployment</b>, klik ikon roda gigi di samping "Select type", pilih <b>Web app</b>. Isi <b>Execute as: Me</b> dan <b>Who has access: Anyone</b>, lalu <b>Deploy</b>.</li>' +
+      '<li>Salin <b>Web app URL</b> (berakhiran <code>/exec</code>), tempel di kolom Alamat server di atas, lalu tekan <b>Uji &amp; simpan</b>.</li></ol>' +
+      '<label>Kode untuk Code.gs</label><textarea id="tg" readonly rows="8"></textarea><button class="b" id="sk" type="button">Salin kode server</button>' +
+      '<label>Isi untuk appsscript.json</label><textarea id="tm" readonly rows="8"></textarea><button class="b" id="sm" type="button">Salin manifest</button>' +
+      '</div></details>' +
       '<p id="h" class="kecil"></p><button class="b" id="sv">Uji &amp; simpan</button><button class="b s" id="bn">Buat server baru</button><button class="b s" id="tt">Tutup</button>';
     $('tt').onclick = tutup; $('bn').onclick = wizard;
+    function salin(t, ok) {
+      var f = function () { var x = document.createElement('textarea'); x.value = t; document.body.appendChild(x); x.select(); try { document.execCommand('copy'); ok(); } catch (e) { $('h').textContent = 'Gagal menyalin otomatis.'; } document.body.removeChild(x); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, f); else f();
+    }
+    $('sk').onclick = function () {
+      var c = $('c').value.trim() || cid();
+      salin(GS.replace('__CLIENT_ID__', c), function () { $('h').textContent = 'Kode server disalin. Tempel di Code.gs.'; });
+    };
+    function isi() { $('tg').value = GS.replace('__CLIENT_ID__', $('c').value.trim() || cid()); }
+    isi(); $('tm').value = MAN; $('c').addEventListener('input', isi);
+    ['tg', 'tm'].forEach(function (i) { $(i).onclick = function () { this.select(); }; });
+    $('sm').onclick = function () { salin(MAN, function () { $('h').textContent = 'Manifest disalin. Tempel di appsscript.json.'; }); };
     $('sv').onclick = function () {
       var u = $('u').value.trim(), c = $('c').value.trim();
       if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)) { $('h').textContent = 'Alamat harus berakhiran /exec.'; return; }
