@@ -564,12 +564,11 @@ function denganRiwayat(g,r,judul,isi){
 }
 HAL.riwayat=function(r,g){
   return denganRiwayat(g,r,'Detail Riwayat Haid',function(h){
-    return orang(h.siswi)+'<h3>Riwayat Catatan Lama</h3>'+(h.catatan.length?h.catatan.slice(0,r.batas||12).map(function(c){
+    return orang(h.siswi)+'<h3>Riwayat</h3>'+(h.catatan.length?h.catatan.slice(0,r.batas||12).map(function(c){
       var isi=tetes(24)+'<span class="grow"><b>'+(c.selesai?rentang(c.mulai,c.selesai):tgl(c.mulai)+' – belum selesai')+'</b><small>'+(c.jarak?'(Siklus: '+c.jarak+' hari)':'(Catatan pertama)')+'</small>'+(c.keterangan?'<small>'+esc(c.keterangan)+'</small>':'')+'</span>';
       return pencatat()?'<button class="rec" data-a="ke" data-n="formCatat" data-id="'+esc(r.id)+'" data-c="'+esc(c.id)+'">'+isi+'</button>':'<div class="rec">'+isi+'</div>';
     }).join('')+(h.catatan.length>(r.batas||12)?'<button class="link" data-a="lagiUlang">Tampilkan catatan lama</button>':'')+(pencatat()?'<p class="mu">Ketuk catatan untuk melengkapi atau mengoreksi.</p>':''):'<div class="note">Belum ada catatan.</div>')+
-    (h.harian&&h.harian.length?'<h3>Aktivitas Pemantauan Harian</h3>'+h.harian.slice(0,45).map(function(x){return '<div class="rec"><span class="grow"><b>'+tgl(x.tanggal,true)+'</b><small>'+(x.status==='BERHENTI'?'Ditandai berhenti haid':'Ditandai sedang haid')+'</small></span></div>';}).join(''):'')+
-    '<button class="btn soft" data-a="ke" data-n="analisisSiswi" data-id="'+esc(r.id)+'">Lihat Grafik Siklus</button>'+
+        '<button class="btn soft" data-a="ke" data-n="analisisSiswi" data-id="'+esc(r.id)+'">Lihat Grafik Siklus</button>'+
     (pencatat()?'<button class="btn line" data-a="ke" data-n="formCatat" data-id="'+esc(r.id)+'">Buka Catatan Lama</button>':'')+
     '<button class="btn line" data-a="ke" data-n="kalender" data-id="'+esc(r.id)+'">'+ik('kal',20)+'Kalender Haid</button>'+
     (admin()?'<button class="link" data-a="ke" data-n="formSiswi" data-id="'+esc(r.id)+'">Ubah data siswi</button>':'');
