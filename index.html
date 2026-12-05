@@ -575,14 +575,14 @@ HAL.beranda=function(r,g){
   }
   var d=S.dasbor||{}, perlu=d.tindakLanjut?d.tindakLanjut.length:undefined;
   function kartu(kelas,ikon,n,teks,a){ return '<button class="stat '+kelas+'" '+(a||'')+'>'+ikon+'<b>'+(n===undefined?'–':n)+'</b><span>'+teks+'</span></button>'; }
-  var h='<header class="top home"><button class="ib" data-a="laci" aria-label="Menu">'+ik('menu',25)+'</button><h1>'+'<span class="lencana">'+logo(30)+'</span>HaidCare</h1><button class="ib" data-a="ke" data-n="perhatian" aria-label="Perlu perhatian">'+ik('lonceng',23)+(perlu?'<span class="dot">'+perlu+'</span>':'')+'</button></header><main>'+
+  var h='<header class="top home"><button class="ib" data-a="laci" aria-label="Menu">'+ik('menu',25)+'</button><h1>'+'<span class="lencana">'+logo(30)+'</span>HaidCare</h1><button class="ib" data-a="ke" data-n="perhatian" aria-label="Perlu ditinjau">'+ik('lonceng',23)+(perlu?'<span class="dot">'+perlu+'</span>':'')+'</button></header><main>'+
   '<h2>Dashboard</h2><p class="sub">'+esc(konf().namaMadrasah)+'</p>'+(konf().mode!=='PRODUKSI'?'<span class="tag">Mode uji coba · pakai data contoh</span>':'');
   if(admin()||pencatat()){
     var pk=(pencatat()&&d.perKelas&&d.perKelas.length)?'<h3>Ringkasan per Kelas</h3><div class="pk">'+d.perKelas.map(function(c){ return '<button class="pkrow" data-a="kelasPantau" data-k="'+esc(c.id)+'"><b>'+esc(c.nama)+'</b><span>'+c.total+' siswi</span><span class="'+(c.haid?'h':'')+'">'+c.haid+' haid</span>'+(c.belum?'<span class="b">'+c.belum+' belum ditandai</span>':'')+ik('kanan',16)+'</button>'; }).join('')+'</div>':'';
     h+='<div class="cards">'+kartu('green','<span style="color:#1f8f4e">'+ik('data',30)+'</span>',d.siswiAktif,'Total Siswi Aktif','data-a="tab" data-n="data"')+
     kartu('pink',tetes(30),d.sedangHaid,'Sedang Haid Hari Ini',pencatat()?'data-a="tab" data-n="pemantauan"':'')+
     kartu('blue','<span style="color:#2f6fd6">'+ik('kal',30)+'</span>',d.belumDitandai,'Belum Dicatat Hari Ini',pencatat()?'data-a="tab" data-n="pemantauan"':'')+
-    kartu('yellow','<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ee8a1d" d="M12 2.500 23 21.500H1z"/><path stroke="#fff" stroke-width="2.200" stroke-linecap="round" d="M12 9v5.500M12 18v.1"/></svg>',perlu,'Perlu Perhatian',pencatat()?'data-a="ke" data-n="perhatian"':'')+'</div>'+pk;
+    kartu('yellow','<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ee8a1d" d="M12 2.500 23 21.500H1z"/><path stroke="#fff" stroke-width="2.200" stroke-linecap="round" d="M12 9v5.500M12 18v.1"/></svg>',perlu,'Perlu Ditinjau',pencatat()?'data-a="ke" data-n="perhatian"':'')+'</div>'+pk;
   }
   if(pencatat()){
     var p=(d.perkiraan||[])[0];
@@ -601,7 +601,7 @@ function daftarNama(judul,kosong,baris,catatan){
   }).join(''):'<div class="note">'+kosong+'</div>'));
 }
 HAL.perhatian=function(){
-  return daftarNama('Perlu Perhatian','Tidak ada catatan yang menunggu tindak lanjut.',((S.dasbor||{}).tindakLanjut||[]).map(function(x){ return {id:x.id,nama:x.nama,kelas:x.kelas,teks:x.teks||('Mulai '+tgl(x.mulai)+', tanggal selesai belum diisi')}; }),'Catatan yang sudah lama belum diberi tanggal selesai. Tanyakan kepada siswi; jangan menebak tanggal.');
+  return daftarNama('Perlu Ditinjau','Tidak ada catatan yang menunggu tindak lanjut.',((S.dasbor||{}).tindakLanjut||[]).map(function(x){ return {id:x.id,nama:x.nama,kelas:x.kelas,teks:x.teks||('Mulai '+tgl(x.mulai)+', tanggal selesai belum diisi')}; }),'Catatan yang sudah lama belum diberi tanggal selesai. Tanyakan kepada siswi; jangan menebak tanggal.');
 };
 HAL.perkiraan=function(){
   return daftarNama('Perkiraan Berikutnya','Belum ada perkiraan.',((S.dasbor||{}).perkiraan||[]).map(function(x){ return {id:x.id,nama:x.nama,kelas:x.kelas,teks:rentang(x.awal,x.akhir,true)}; }),'Perkiraan statistik dari catatan sebelumnya. Bukan kepastian, bukan penilaian medis atau fikih.');
@@ -889,7 +889,7 @@ HAL.laporan=function(r,g){
     '<div class="pilih"><label for="f_lk">Kelas</label><select class="in" id="f_lk" data-kelas><option value="">Semua Kelas</option>'+d.kelas.map(function(k){return '<option value="'+esc(k.id)+'"'+(k.id===r.kelas?' selected':'')+'>'+esc(k.nama)+'</option>';}).join('')+'</select></div>';
     function sq(c,t,n){ return '<div class="sq '+c+'"><small>'+t+'</small><b>'+(n===null?'–':n)+'</b></div>'; }
     if(tab==='ringkasan'){
-      h+='<div class="two">'+sq('blue','Total Siswi',d.total)+sq('blue','Aktif',d.aktif)+sq('green','Catatan Bulan Ini',d.catatan)+sq('yellow','Perlu Perhatian',d.perhatian)+'</div><h3>Rekap per Kelas</h3>'+
+      h+='<div class="two">'+sq('blue','Total Siswi',d.total)+sq('blue','Aktif',d.aktif)+sq('green','Catatan Bulan Ini',d.catatan)+sq('yellow','Perlu Ditinjau',d.perhatian)+'</div><h3>Rekap per Kelas</h3>'+
       (d.tingkat.length?d.tingkat.map(function(t){return '<div class="bar"><span>Kelas '+esc(t.tingkat)+'</span><div><i style="width:'+(+t.persen)+'%"></i></div><em>'+(+t.persen)+'%</em></div>';}).join('')+'<p class="mu">Persentase siswi aktif yang memiliki catatan dalam 60 hari terakhir.</p>':'<p class="mu">Rekap catatan hanya untuk peran Petugas.</p>');
     } else {
       h+='<div class="note">'+ik('kunci',22)+'<p>Berkas hanya berisi angka rekap per kelas, tanpa nama dan tanggal siswi.</p></div><button class="btn" data-a="csv">Unduh CSV</button>';
