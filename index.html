@@ -54,6 +54,7 @@ nav button.on{color:var(--u);font-weight:700}
 .chips{display:flex;gap:10px;margin:16px 0 8px;overflow-x:auto;padding-bottom:2px}
 .chips button{background:#f1eef7;border-radius:10px;padding:9px 14px;font-size:13.5px;font-weight:500;white-space:nowrap}
 .chips button.on{background:var(--u);color:#fff}
+.chips.kls{margin-top:0}.chips.kls button{padding:7px 12px;font-size:13px;background:#faf8fd;border:1px solid #e4dcf0}.chips.kls button.on{background:var(--u);color:#fff;border-color:var(--u)}
 .row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:11px 2px;border-bottom:1px solid var(--ln)}
 .row .grow,.grow{flex:1;min-width:0}
 .row b{display:block;font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
@@ -421,13 +422,21 @@ HAL.perkiraan=function(){
 
 /* ---------- data siswi ---------- */
 function tingkatAda(){ var t={}; S.kelas.forEach(function(k){ t[k.tingkat]=1; }); return Object.keys(t).sort(function(a,b){return a.localeCompare(b,'id',{numeric:true});}); }
+function namaKelasDari(id){ var k=S.kelas.filter(function(x){ return x.id===id; })[0]; return k?k.nama:''; }
+function barisChip(r){
+  var t1=[''].concat(tingkatAda()).map(function(t){ return '<button data-a="tingkat" data-t="'+esc(t)+'" class="'+((r.t||'')===t?'on':'')+'">'+(t?'Kelas '+esc(t):'Semua')+'</button>'; }).join('');
+  var daftar=S.kelas.filter(function(k){ return !r.t||k.tingkat===r.t; }).sort(function(a,b){ return a.nama.localeCompare(b.nama,'id',{numeric:true}); });
+  var t2=daftar.map(function(k){ return '<button data-a="kelasFilter" data-k="'+esc(k.id)+'" class="'+(r.k===k.id?'on':'')+'">'+esc(k.nama)+'</button>'; }).join('');
+  return '<div class="chips">'+t1+'</div>'+(daftar.length?'<div class="chips kls">'+t2+'</div>':'');
+}
 function isiDaftar(r){
   var peta={}; S.kelas.forEach(function(k){ peta[k.id]=k.tingkat; });
   var q=(r.q||'').toLowerCase();
-  var l=S.siswi.filter(function(s){ return (!r.t||peta[s.kelasId]===r.t) && (!q||s.nama.toLowerCase().indexOf(q)!==-1) && (!r.pilih||s.aktif==='YA'); });
+  var l=S.siswi.filter(function(s){ return (!r.t||peta[s.kelasId]===r.t) && (!r.k||s.kelasId===r.k) && (!q||s.nama.toLowerCase().indexOf(q)!==-1) && (!r.pilih||s.aktif==='YA'); });
   var batas=r.batas||50;
+  var info=(r.k||r.t||q)?'<p class="mu">'+l.length+' siswi'+(r.k?' di kelas '+esc(namaKelasDari(r.k)):'')+'</p>':'';
   if(!l.length) return '<div class="note">'+(S.siswi.length?'Tidak ada siswi yang cocok.':'Belum ada data siswi.')+'</div>';
-  return l.slice(0,batas).map(function(s){
+  return info+l.slice(0,batas).map(function(s){
     return '<button class="row" data-a="siswi" data-id="'+esc(s.id)+'"'+(r.pilih?' data-ke="'+r.pilih+'"':'')+'>'+avatar(s.nama)+'<span class="grow"><b>'+esc(s.nama)+'</b><small>Kelas '+esc(s.kelas)+'</small></span><span class="badge'+(s.aktif==='YA'?'':' off')+'">'+(s.aktif==='YA'?'Aktif':'Nonaktif')+'</span></button>';
   }).join('')+(l.length>batas?'<button class="btn soft" data-a="lagi">Tampilkan lebih banyak ('+(l.length-batas)+')</button>':'');
 }
@@ -435,9 +444,11 @@ function isiPemantauanHarian(r){
   var peta={}; S.kelas.forEach(function(k){ peta[k.id]=k.tingkat; });
   var q=(r.q||'').toLowerCase(), map={};
   S.harian.forEach(function(x){ map[x.id]=x; });
-  var l=S.siswi.filter(function(s){ return s.aktif==='YA' && (!r.t||peta[s.kelasId]===r.t) && (!q||s.nama.toLowerCase().indexOf(q)!==-1); });
+  var l=S.siswi.filter(function(s){ return s.aktif==='YA' && (!r.t||peta[s.kelasId]===r.t) && (!r.k||s.kelasId===r.k) && (!q||s.nama.toLowerCase().indexOf(q)!==-1); });
   if(!l.length) return '<div class="note">Belum ada siswi yang sesuai dengan pencarian.</div>';
-  return l.map(function(s){
+  var sedang=l.filter(function(s){ return map[s.id]&&map[s.id].sedangHaid; }).length;
+  var info='<p class="mu">'+l.length+' siswi'+(r.k?' di kelas '+esc(namaKelasDari(r.k)):'')+' · '+sedang+' sedang haid</p>';
+  return info+l.map(function(s){
     var h=map[s.id]||{}, aktif=!!h.sedangHaid, sudah=!!h.ditandaiHariIni;
     var status=aktif?(sudah?'Sedang haid · sudah dicatat hari ini':'Sedang haid · belum dicatat hari ini'):(sudah?(h.statusHariIni==='BERHENTI'?'Berhenti hari ini':'Tercatat haid hari ini'):'Tidak sedang haid');
     var tombolHaid='<button class="mini primary" data-a="tandaiHaid" data-id="'+esc(s.id)+'">Catat Haid Hari Ini</button>';
@@ -449,14 +460,12 @@ function isiPemantauanHarian(r){
   }).join('');
 }
 function isiHalamanPemantauan(r){
-  var chips=[''].concat(tingkatAda()).map(function(t){ return '<button data-a="tingkat" data-t="'+esc(t)+'" class="'+((r.t||'')===t?'on':'')+'">'+(t?'Kelas '+esc(t):'Semua')+'</button>'; }).join('');
-  return hal('Pemantauan Harian','<p class="sub">'+tgl(hariIni(),true)+'</p><div class="search">'+ik('cari',20)+'<input type="search" data-cari placeholder="Cari nama siswi..." value="'+esc(r.q||'')+'" aria-label="Cari nama siswi"></div><div class="chips">'+chips+'</div><div id="daftar">'+isiPemantauanHarian(r)+'</div>');
+  return hal('Pemantauan Harian','<p class="sub">'+tgl(hariIni(),true)+'</p><div class="search">'+ik('cari',20)+'<input type="search" data-cari placeholder="Cari nama siswi..." value="'+esc(r.q||'')+'" aria-label="Cari nama siswi"></div>'+barisChip(r)+'<div id="daftar">'+isiPemantauanHarian(r)+'</div>');
 }
 HAL.pemantauan=function(r){ return isiHalamanPemantauan(r); };
 HAL.data=function(r){
-  var chips=[''].concat(tingkatAda()).map(function(t){ return '<button data-a="tingkat" data-t="'+esc(t)+'" class="'+((r.t||'')===t?'on':'')+'">'+(t?'Kelas '+esc(t):'Semua')+'</button>'; }).join('');
   if(pencatat()&&!admin()&&!r.pilih) return isiHalamanPemantauan(r);
-  return hal(r.pilih?'Pilih Siswi':'Data Siswi',(r.pilih?'':'<div class="note">Tekan nama siswi untuk melihat riwayat haid dan aktivitas pemantauan hariannya.</div>')+'<div class="search">'+ik('cari',20)+'<input type="search" data-cari placeholder="Cari nama siswi..." value="'+esc(r.q||'')+'" aria-label="Cari nama siswi"></div><div class="chips">'+chips+'</div><div id="daftar">'+isiDaftar(r)+'</div>'+
+  return hal(r.pilih?'Pilih Siswi':'Data Siswi',(r.pilih?'':'<div class="note">Tekan nama siswi untuk melihat riwayat haid dan aktivitas pemantauan hariannya.</div>')+'<div class="search">'+ik('cari',20)+'<input type="search" data-cari placeholder="Cari nama siswi..." value="'+esc(r.q||'')+'" aria-label="Cari nama siswi"></div>'+barisChip(r)+'<div id="daftar">'+isiDaftar(r)+'</div>'+
   (admin()&&!r.pilih?'<button class="btn" data-a="ke" data-n="formSiswi">'+ik('tambah',20)+'Tambah Siswi</button><button class="btn soft" data-a="ke" data-n="impor">Impor Banyak Nama</button>':''));
 };
 
@@ -800,7 +809,8 @@ var AKSI={
     if(!window.confirm('Tandai bahwa haid siswi ini telah berhenti hari ini? Tanggal hari ini akan menjadi tanggal selesai.')) return;
     sibuk(el,rpc('tandaiBerhenti',{siswiId:el.dataset.id}).then(function(h){ S.riwayat[el.dataset.id]=h.riwayat; S.harian=h.harian; S.dasborUsang=true; toast('Tanggal berhenti tersimpan.'); tampil(); }));
   },
-  tingkat:function(el){ var r=rute(); r.t=el.dataset.t; r.batas=50; tampil(); },
+  tingkat:function(el){ var r=rute(); r.t=el.dataset.t; r.k=''; r.batas=50; tampil(); },
+  kelasFilter:function(el){ var r=rute(), id=el.dataset.k; if(r.k===id){ r.k=''; } else { r.k=id; var kk=S.kelas.filter(function(x){ return x.id===id; })[0]; if(kk) r.t=kk.tingkat; } r.batas=50; tampil(); },
   lagi:function(){ var r=rute(); r.batas=(r.batas||50)+50; document.getElementById('daftar').innerHTML=isiDaftar(r); },
   lagiUlang:function(){ var r=rute(); r.batas=(r.batas||12)+24; tampil(); },
   tabLokal:function(el){ rute().tab=el.dataset.t; tampil(); },
