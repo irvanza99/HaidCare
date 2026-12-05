@@ -420,11 +420,6 @@ function bannerPasang(){
   if(sudahTerpasang()) return '';
   return '<div class="banner-pasang"><div><b>Pasang HaidCare di layar utama</b><small>Dibuka lebih cepat, seperti aplikasi biasa.</small></div><button type="button" class="mini primary" data-a="pasangAplikasi">Instal</button></div>';
 }
-function tombolPasang(){
-  return '<div class="box" style="margin-top:16px"><b>Instal aplikasi</b><p class="mu" style="margin:0 0 10px">Pasang HaidCare di layar utama agar lebih cepat dibuka.</p>'+
-    '<button class="btn line" data-a="pasangAplikasi">'+ik('tambah',20)+'Instal Aplikasi</button></div>';
-}
-
 HAL.beranda=function(r,g){
   if(S.dasborUsang){
     S.dasborUsang=false;
@@ -445,7 +440,7 @@ HAL.beranda=function(r,g){
     var p=(d.perkiraan||[])[0];
     h+='<h3>Informasi Penting</h3><div class="info"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fbc02d" d="M12 5a6 6 0 0 0-3.500 11v2h7v-2A6 6 0 0 0 12 5z"/><path stroke="#7b4bb7" stroke-width="1.600" stroke-linecap="round" d="M9.500 20.500h5M10.500 22.500h3M12 1v1.500M4 4l1.200 1.200M20 4l-1.200 1.200M2 11h1.500M20.500 11H22"/></svg><p>'+
     (p?'Perkiraan mulai haid berikutnya '+(d.perkiraan.length>1?'untuk beberapa siswi, terdekat:':'untuk satu siswi:')+'<b>'+rentang(p.awal,p.akhir,true)+'</b>':'Belum ada perkiraan. Perkiraan muncul setelah seorang siswi memiliki 2 catatan haid.')+'</p></div>'+
-    '<button class="btn" data-a="ke" data-n="perkiraan">Lihat Detail '+ik('panah',20)+'</button>'+(sudahTerpasang()?'':tombolPasang());
+    '<button class="btn" data-a="ke" data-n="perkiraan">Lihat Detail '+ik('panah',20)+'</button>';
   } else if(admin()){
     if(!S.kelas.length) h+='<button class="btn soft" data-a="ke" data-n="kelas">Mulai: buat kelas</button>';
   } else h+='<div class="note">Buka menu Pengaturan untuk tugas sesuai peran Anda.</div>';
