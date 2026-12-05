@@ -137,6 +137,8 @@ details.lihat{border:0;padding:6px 0}details.lihat summary{font-weight:400;font-
 .login .in{margin-top:10px;border-color:#d5c5ee}
 .login .btn{border-radius:30px;min-height:54px}
 .login .akses{margin-top:14px;font-size:14px}
+.banner-pasang{width:100%;max-width:310px;margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--lv);border-radius:14px;padding:12px 14px;text-align:left}
+.banner-pasang b{display:block;font-size:14.5px}.banner-pasang small{display:block;font-size:12.5px;color:var(--mu)}
 .login .kaki{margin-top:auto;padding-top:22px;font-size:12.5px;color:#3d1d66}
 .link{color:var(--ut);text-decoration:underline;font-size:13px;padding:8px}
 .shade{position:fixed;inset:0;background:#1d123366;z-index:20}
@@ -376,10 +378,10 @@ HAL.masuk=function(r,g){
     r.dicek=true;
     ping(S.url).then(function(j){ S.server=j; if(g===giliran){ if(j.perluAktivasi||!j.siap) ganti({n:'aktivasi'}); else { var k=$app.querySelector('.kaki'); if(k && j.madrasah) k.insertAdjacentHTML('afterbegin',esc(j.madrasah)+'<br>'); } } }).catch(function(e){ if(g===giliran) toast(e.message,true); });
   }
-  if(!S.url) return layarMasuk('<form><button type="button" class="btn" data-a="ke" data-n="server">'+ik('server',20)+'Hubungkan ke server</button><p class="akses">Akses khusus untuk petugas</p></form>');
+  if(!S.url) return layarMasuk('<form><button type="button" class="btn" data-a="ke" data-n="server">'+ik('server',20)+'Hubungkan ke server</button>'+bannerPasang()+'</form>');
   return layarMasuk('<form data-f="masuk"><input class="in" name="username" placeholder="Nama pengguna" autocomplete="username" autocapitalize="none" required aria-label="Nama pengguna">'+
   '<input class="in" name="sandi" type="password" placeholder="Kata sandi" autocomplete="current-password" required aria-label="Kata sandi">'+
-  '<button class="btn">'+ik('kunci',20)+'Masuk</button>'+(BOOT.petunjuk?'<p class="akses"><b>'+esc(BOOT.petunjuk)+'</b></p>':'<p class="akses">Akses khusus untuk petugas</p>')+'</form>');
+  '<button class="btn">'+ik('kunci',20)+'Masuk</button>'+(BOOT.petunjuk?'<p class="akses"><b>'+esc(BOOT.petunjuk)+'</b></p>':bannerPasang())+'</form>');
 };
 HAL.aktivasi=function(){
   if(S.server&&!S.server.siap) return hal('Persiapan Server','<div class="note warn">Database belum siap. Jalankan fungsi PASANG_HAIDCARE pada Apps Script, lalu periksa kembali.</div><button class="btn" data-a="cekUlang">Periksa lagi</button><button class="btn line" data-a="ke" data-n="server">Pengaturan server</button>');
@@ -414,6 +416,10 @@ var pemasangan = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); pemasangan = e; });
 window.addEventListener('appinstalled', function(){ pemasangan = null; });
 function sudahTerpasang(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true; }
+function bannerPasang(){
+  if(sudahTerpasang()) return '';
+  return '<div class="banner-pasang"><div><b>Pasang HaidCare di layar utama</b><small>Dibuka lebih cepat, seperti aplikasi biasa.</small></div><button type="button" class="mini primary" data-a="pasangAplikasi">Instal</button></div>';
+}
 function tombolPasang(){
   return '<div class="box" style="margin-top:16px"><b>Instal aplikasi</b><p class="mu" style="margin:0 0 10px">Pasang HaidCare di layar utama agar lebih cepat dibuka.</p>'+
     '<button class="btn line" data-a="pasangAplikasi">'+ik('tambah',20)+'Instal Aplikasi</button></div>';
