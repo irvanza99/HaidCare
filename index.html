@@ -644,7 +644,7 @@ function isiPemantauanHarian(r){
   });
   var sedang=0, belum=0;
   l.forEach(function(s){ var h=st(s); if(h.sedangHaid){ sedang++; if(!h.ditandaiHariIni) belum++; } });
-  var info='<p class="mu"><b>'+l.length+'</b> siswi'+(r.k?' di kelas '+esc(namaKelasDari(r.k)):'')+' · <b>'+sedang+'</b> sedang haid'+(belum?' · '+belum+' belum ditandai hari ini':'')+'</p>';
+  var info='<p class="mu"><b>'+l.length+'</b> siswi'+(r.k?' di kelas '+esc(namaKelasDari(r.k)):'')+' · <b>'+sedang+'</b> sedang haid'+'</p>';
   return info+l.map(function(s){
     var h=st(s), aktif=!!h.sedangHaid, sudah=!!h.ditandaiHariIni;
     var hk=aktif?Math.round((Date.parse(hariIni())-Date.parse(h.mulai))/864e5)+1:0;
