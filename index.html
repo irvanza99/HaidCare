@@ -646,14 +646,13 @@ function isiPemantauanHarian(r){
   return info+l.map(function(s){
     var h=st(s), aktif=!!h.sedangHaid, sudah=!!h.ditandaiHariIni;
     var hk=aktif?Math.round((Date.parse(hariIni())-Date.parse(h.mulai))/864e5)+1:0;
-    var ket=esc(s.kelas)+(aktif?' · haid hari ke-'+hk+(sudah?'':' · belum dicatat'):(sudah?(h.statusHariIni==='BERHENTI'?' · berhenti hari ini':' · tercatat hari ini'):''))+(menunggu(s.id)?' · menunggu sinkron':'');
+    var ket=esc(s.kelas)+(aktif?' · haid hari ke-'+hk+(h.kebiasaan?' · kebiasaan ('+h.kebiasaan+' hari)':''):(sudah?(h.statusHariIni==='BERHENTI'?' · berhenti hari ini':' · tercatat hari ini'):''))+(menunggu(s.id)?' · menunggu sinkron':'');
     var pilih=pilihTgl(s.id);
     var tombolHaid='<button class="mini primary" data-a="tandaiHaid" data-id="'+esc(s.id)+'">Catat Haid</button>';
     var tombolBerhenti='<button class="mini danger" data-a="tandaiBerhenti" data-id="'+esc(s.id)+'">Berhenti</button>';
     var pilihan='<label class="tglpilih">'+(pilih===hariIni()?'hari ini':tgl(pilih))+'<input type="date" class="tglin" data-id="'+esc(s.id)+'" value="'+pilih+'" max="'+hariIni()+'"></label>';
     var aksi=pilihan+(aktif?tombolBerhenti:tombolHaid);
     var lewat=!!h.lewatKebiasaan;
-    if(lewat) ket+=' · lewat biasanya '+h.kebiasaan+' hari';
     return '<div class="daily-item'+(lewat?' lewat':(aktif?' haid':''))+'"><button class="daily-open" data-a="siswi" data-ke="riwayat" data-id="'+esc(s.id)+'">'+avatar(s.nama)+'<span class="grow"><b>'+esc(s.nama)+'</b><small>'+ket+'</small></span></button><div class="daily-actions">'+aksi+'</div></div>';
   }).join('');
 }
