@@ -160,6 +160,18 @@ ol.langkah{padding-left:20px;font-size:14px}ol.langkah li{margin-bottom:12px}
 .daily-item.haid{background:#fff4f8;border-left:4px solid #e0457b;padding-left:8px;border-radius:0 8px 8px 0}
 .stat{min-height:108px}
 .pk{border:1px solid var(--ln);border-radius:12px;overflow:hidden}.pkrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-bottom:1px solid var(--ln);text-align:left;font-size:13.5px}.pkrow:last-child{border-bottom:0}.pkrow b{min-width:34px}.pkrow span{color:var(--mu)}.pkrow span.h{color:#c2185b;font-weight:600}.pkrow span.b{color:#b26a00}.pkrow svg:last-child{margin-left:auto}
+
+.rekap{width:100%;border-collapse:separate;border-spacing:0;border:1px solid var(--ln);border-radius:14px;overflow:hidden;font-size:13.5px;margin:6px 0 10px}
+.rekap th{background:var(--u);color:#fff;text-align:left;padding:9px 10px;font-size:12px;font-weight:600;line-height:1.25}
+.rekap th.n,.rekap td.n{text-align:right;width:58px}
+.rekap td{padding:9px 10px;border-bottom:1px solid var(--ln);background:#fff}
+.rekap tr.t td{background:var(--lv2);color:var(--u);font-weight:700;font-size:13px}
+.rekap tr.k{cursor:pointer}.rekap tr.k:nth-child(even) td{background:#faf8fd}
+.rekap td b{font-weight:700}.rekap td.z{color:var(--mu)}.rekap td.h{color:#c2185b;font-weight:700}.rekap td.b{color:#b26a00;font-weight:700}
+.rekap .kls{font-weight:700;color:var(--u);font-size:14px;text-align:left;padding:0}
+.rbar{display:block;height:6px;border-radius:4px;background:#ece5f6;margin-top:5px;overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#a96fdc,#6d35a3)}
+.rekap tfoot td{background:var(--u);color:#fff;font-weight:700;border-bottom:0}
 </style>
 </head>
 <body>
@@ -477,7 +489,44 @@ function isiHalamanPemantauan(r){
   return hal('Pemantauan Harian','<p class="sub">'+tgl(hariIni(),true)+'</p><div class="search">'+ik('cari',20)+'<input type="search" data-cari placeholder="Cari nama siswi..." value="'+esc(r.q||'')+'" aria-label="Cari nama siswi"></div>'+barisChip(r)+'<div id="daftar">'+isiPemantauanHarian(r)+'</div>');
 }
 HAL.pemantauan=function(r){ return isiHalamanPemantauan(r); };
+function halRekapData(){
+  var pj=pencatat(), hmap={}, per={};
+  (S.harian||[]).forEach(function(x){ hmap[x.id]=x; });
+  S.kelas.forEach(function(k){ per[k.id]={aktif:0,non:0,haid:0,belum:0}; });
+  S.siswi.forEach(function(s){
+    var p=per[s.kelasId]; if(!p) return;
+    if(s.aktif!=='YA'){ p.non++; return; }
+    p.aktif++;
+    var x=hmap[s.id];
+    if(pj&&x&&x.sedangHaid){ p.haid++; if(!x.ditandaiHariIni) p.belum++; }
+  });
+  var kel=S.kelas.slice().sort(function(a,b){ return a.nama.localeCompare(b.nama,'id',{numeric:true}); });
+  var tombol=admin()?'<button class="btn" data-a="ke" data-n="formSiswi">'+ik('tambah',20)+'Tambah Siswi</button><button class="btn soft" data-a="ke" data-n="impor">Impor Banyak Nama</button>':'';
+  if(!kel.length) return '<div class="note">Belum ada kelas.</div>'+(admin()?'<button class="btn soft" data-a="ke" data-n="kelas">Mulai: buat kelas</button>':'');
+  var mx=1; kel.forEach(function(k){ if(per[k.id].aktif>mx) mx=per[k.id].aktif; });
+  var grup={}, urut=[];
+  kel.forEach(function(k){ if(!grup[k.tingkat]){ grup[k.tingkat]=[]; urut.push(k.tingkat); } grup[k.tingkat].push(k); });
+  urut.sort(function(a,b){ return a.localeCompare(b,'id',{numeric:true}); });
+  function jumlah(l,f){ return l.reduce(function(a,k){ return a+per[k.id][f]; },0); }
+  function sel(v,c){ return '<td class="n'+(v?c:' z')+'">'+(v||'–')+'</td>'; }
+  var tot={aktif:0,non:0,haid:0,belum:0};
+  var badan=urut.map(function(t){
+    var l=grup[t], sub={aktif:jumlah(l,'aktif'),non:jumlah(l,'non'),haid:jumlah(l,'haid'),belum:jumlah(l,'belum')};
+    ['aktif','non','haid','belum'].forEach(function(f){ tot[f]+=sub[f]; });
+    var kepalaT='<tr class="t"><td>Kelas '+esc(t)+'</td><td class="n">'+sub.aktif+'</td>'+(pj?'<td class="n">'+(sub.haid||'–')+'</td><td class="n">'+(sub.belum||'–')+'</td>':'<td class="n">'+(sub.non||'–')+'</td>')+'</tr>';
+    return kepalaT+l.map(function(k){
+      var p=per[k.id];
+      return '<tr class="k" data-a="kelasPantau" data-k="'+esc(k.id)+'"><td><button class="kls" data-a="kelasPantau" data-k="'+esc(k.id)+'">'+esc(k.nama)+'</button><span class="rbar"><i style="width:'+Math.round(100*p.aktif/mx)+'%"></i></span></td><td class="n"><b>'+p.aktif+'</b></td>'+(pj?sel(p.haid,' h')+sel(p.belum,' b'):sel(p.non,''))+'</tr>';
+    }).join('');
+  }).join('');
+  var kolom=pj?'<th class="n">Haid</th><th class="n">Belum dicatat</th>':'<th class="n">Nonaktif</th>';
+  var kaki='<tr><td>Total</td><td class="n">'+tot.aktif+'</td>'+(pj?'<td class="n">'+tot.haid+'</td><td class="n">'+tot.belum+'</td>':'<td class="n">'+tot.non+'</td>')+'</tr>';
+  return '<div class="two"><div class="sq green"><small>Total Siswi Aktif</small><b>'+tot.aktif+'</b></div><div class="sq blue"><small>Jumlah Kelas</small><b>'+kel.length+'</b></div></div>'+
+    '<h3>Rekap per Kelas</h3><table class="rekap"><thead><tr><th>Kelas</th><th class="n">Siswi</th>'+kolom+'</tr></thead><tbody>'+badan+'</tbody><tfoot>'+kaki+'</tfoot></table>'+
+    '<p class="mu">Jumlah siswi aktif per kelas. Ketuk baris kelas untuk membuka daftar siswinya di Harian.'+(pj?' Haid: sedang haid saat ini. Belum dicatat: belum ditandai hari ini.':'')+'</p>'+tombol;
+}
 HAL.data=function(r){
+  if(!r.pilih) return hal('Data Siswi',halRekapData());
   return hal(r.pilih?'Pilih Siswi':'Data Siswi',(r.pilih?'':'<div class="note">Tekan nama siswi untuk melihat riwayat haidnya.</div>')+'<div class="search">'+ik('cari',20)+'<input type="search" data-cari placeholder="Cari nama siswi..." value="'+esc(r.q||'')+'" aria-label="Cari nama siswi"></div>'+barisChip(r)+'<div id="daftar">'+isiDaftar(r)+'</div>'+
   (admin()&&!r.pilih?'<button class="btn" data-a="ke" data-n="formSiswi">'+ik('tambah',20)+'Tambah Siswi</button><button class="btn soft" data-a="ke" data-n="impor">Impor Banyak Nama</button>':''));
 };
