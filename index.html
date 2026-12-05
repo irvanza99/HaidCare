@@ -404,7 +404,7 @@ HAL.sandi=function(r){
 /* ---------- beranda ---------- */
 function menuUtama(){
   var m=[['beranda','Beranda','rumah']];
-  if(admin()||pencatat()) m.push(['pemantauan','Harian','kal']);
+  if(admin()||pencatat()) m.push(['pemantauan','Catat Haid','kal']);
   if(admin()||pencatat()) m.push(['data','Data','data']);
   if(pencatat()) m.push(['analisis','Analisis','analisis']);
   if(admin()||pencatat()) m.push(['laporan','Laporan','laporan']);
@@ -511,7 +511,7 @@ function isiPemantauanHarian(r){
   }).join('');
 }
 function isiHalamanPemantauan(r){
-  return hal('Pemantauan Harian','<p class="sub">'+tgl(hariIni(),true)+'</p><div class="search">'+ik('cari',20)+'<input type="search" data-cari placeholder="Cari nama siswi..." value="'+esc(r.q||'')+'" aria-label="Cari nama siswi"></div>'+barisChip(r)+'<div id="daftar">'+isiPemantauanHarian(r)+'</div>');
+  return hal('Status Haid Hari Ini','<p class="sub">'+tgl(hariIni(),true)+'</p><div class="search">'+ik('cari',20)+'<input type="search" data-cari placeholder="Cari nama siswi..." value="'+esc(r.q||'')+'" aria-label="Cari nama siswi"></div>'+barisChip(r)+'<div id="daftar">'+isiPemantauanHarian(r)+'</div>');
 }
 HAL.pemantauan=function(r){ return isiHalamanPemantauan(r); };
 function halRekapData(){
