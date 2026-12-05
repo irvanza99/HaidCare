@@ -344,17 +344,15 @@ function antrean(){ try { return JSON.parse(ambil('localStorage','hc_antrean')||
 function simpanAntrean(l){ taruh('localStorage','hc_antrean', l.length?JSON.stringify(l):''); }
 function menunggu(id){ return antrean().some(function(o){ return o.siswiId===id; }); }
 /** Kirim satu aksi langsung. Jika tidak ada sinyal, aksi disimpan di antrean HP. */
+/** Simpan di HP dulu (langsung tampil), lalu kirim ke server di latar belakang. */
 function kirimHarian(aksi,siswiId){
   var op={id:idAcak(), aksi:aksi, siswiId:siswiId, tanggal:hariIni(), waktu:new Date().toISOString()};
-  function antre(){ var l=antrean(); l.push(op); simpanAntrean(l); return 'antre'; }
-  if(!navigator.onLine) return Promise.resolve(antre());
-  return rpc('sinkron',{operasi:[op]}).then(function(h){
-    var r=h.hasil[0];
-    if(r.hasil==='DITOLAK') toast(r.keterangan,true);
-    else if(r.hasil==='KONFLIK') toast('Ada data berbeda dari petugas lain. Tinjau di Catat Haid.',true);
-    delete S.riwayat[siswiId];
-    return segarkanHarian().then(function(){ return r.hasil; });
-  }, function(e){ if(e.kode) throw e; return antre(); });
+  var l=antrean(); l.push(op); simpanAntrean(l);
+  var status=aksi==='TANDAI_HAID'?'HAID':'BERHENTI';
+  (S.harian||[]).forEach(function(x){ if(x.id===siswiId){ x.ditandaiHariIni=true; x.statusHariIni=status; x.sedangHaid=status==='HAID'; } });
+  delete S.riwayat[siswiId];
+  sinkronAntrean();
+  return Promise.resolve('antre');
 }
 /** Kirim seluruh antrean. Yang sudah diterima server dihapus dari HP. */
 function sinkronAntrean(){
@@ -942,11 +940,11 @@ var AKSI={
   },
   tandaiHaid:function(el){
     if(!window.confirm('Tandai siswi ini sedang haid hari ini?')) return;
-    sibuk(el,kirimHarian('TANDAI_HAID',el.dataset.id).then(function(hasil){ toast(hasil==='antre'?'Tidak ada sinyal. Data disimpan di HP dan dikirim otomatis.':'Penandaan haid hari ini tersimpan.'); tampil(); }));
+    sibuk(el,kirimHarian('TANDAI_HAID',el.dataset.id).then(function(hasil){ toast('Tersimpan. Dikirim ke server otomatis.'); tampil(); }));
   },
   tandaiBerhenti:function(el){
     if(!window.confirm('Tandai bahwa haid siswi ini telah berhenti hari ini? Tanggal hari ini akan menjadi tanggal selesai.')) return;
-    sibuk(el,kirimHarian('TANDAI_BERHENTI',el.dataset.id).then(function(hasil){ toast(hasil==='antre'?'Tidak ada sinyal. Data disimpan di HP dan dikirim otomatis.':'Tanggal berhenti tersimpan.'); tampil(); }));
+    sibuk(el,kirimHarian('TANDAI_BERHENTI',el.dataset.id).then(function(hasil){ toast('Tersimpan. Dikirim ke server otomatis.'); tampil(); }));
   },
   pilihKonflik:function(el){
     if(!window.confirm('Pakai data versi '+el.dataset.p+' untuk siswi ini?')) return;
