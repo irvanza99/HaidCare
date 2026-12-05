@@ -180,6 +180,15 @@ ol.langkah{padding-left:20px;font-size:14px}ol.langkah li{margin-bottom:12px}
 .rekap tfoot td{background:var(--u);color:#fff;font-weight:700;border-bottom:0}
 .tglpilih{position:relative;display:inline-block;color:#522382;font-size:13px;text-decoration:underline;cursor:pointer;margin-right:4px}
 .tglpilih input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media(max-width:700px){
+.daily-item{flex-wrap:nowrap;align-items:center;gap:8px;padding:7px 0}
+.daily-open{flex:1 1 0;min-width:0;gap:8px;align-items:center}
+.daily-open b{font-size:13.5px;line-height:1.25}
+.daily-open small{font-size:11px;line-height:1.3}
+.daily-actions{margin:0;flex:0 0 auto;gap:4px;flex-wrap:nowrap;align-items:center}
+.daily-actions .mini{min-height:32px;padding:4px 9px;font-size:12px;white-space:nowrap}
+.tglpilih{font-size:11.5px;margin-right:0}
+}
 </style>
 </head>
 <body>
@@ -644,7 +653,7 @@ function isiPemantauanHarian(r){
     var pilihan='<label class="tglpilih">'+(pilih===hariIni()?'hari ini':tgl(pilih))+'<input type="date" class="tglin" data-id="'+esc(s.id)+'" value="'+pilih+'" max="'+hariIni()+'"></label>';
     var aksi=pilihan+(aktif?tombolBerhenti:tombolHaid);
     var lewat=!!h.lewatKebiasaan;
-    if(lewat) ket+=' · lewat kebiasaan (biasanya '+h.kebiasaan+' hari)';
+    if(lewat) ket+=' · lewat biasanya '+h.kebiasaan+' hari';
     return '<div class="daily-item'+(lewat?' lewat':(aktif?' haid':''))+'"><button class="daily-open" data-a="siswi" data-ke="riwayat" data-id="'+esc(s.id)+'">'+avatar(s.nama)+'<span class="grow"><b>'+esc(s.nama)+'</b><small>'+ket+'</small></span></button><div class="daily-actions">'+aksi+'</div></div>';
   }).join('');
 }
