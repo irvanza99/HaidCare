@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; img-src 'self' data:; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#522382">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>HaidCare</title>
 <style>
 /* Huruf Poppins (c) The Poppins Project Authors, lisensi SIL Open Font License 1.1: https://openfontlicense.org */
@@ -640,7 +643,6 @@ HAL.riwayat=function(r,g){
       return pencatat()?'<button class="rec" data-a="ke" data-n="formCatat" data-id="'+esc(r.id)+'" data-c="'+esc(c.id)+'">'+isi+'</button>':'<div class="rec">'+isi+'</div>';
     }).join('')+(h.catatan.length>(r.batas||12)?'<button class="link" data-a="lagiUlang">Tampilkan catatan lama</button>':'')+(pencatat()?'<p class="mu">Ketuk catatan untuk melengkapi atau mengoreksi.</p>':''):'<div class="note">Belum ada catatan.</div>')+
         '<button class="btn soft" data-a="ke" data-n="analisisSiswi" data-id="'+esc(r.id)+'">Lihat Grafik Siklus</button>'+
-    (pencatat()?'<button class="btn line" data-a="ke" data-n="formCatat" data-id="'+esc(r.id)+'">Buka Catatan Lama</button>':'')+
     '<button class="btn line" data-a="ke" data-n="kalender" data-id="'+esc(r.id)+'">'+ik('kal',20)+'Kalender Haid</button>'+
     (admin()?'<button class="link" data-a="ke" data-n="formSiswi" data-id="'+esc(r.id)+'">Ubah data siswi</button>':'');
   });
@@ -1024,5 +1026,6 @@ if(dariTautan && POLA_URL.test(dariTautan) && dariTautan!==S.url){
 } else ganti({n:'masuk'});
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js');});}</script>
 </body>
 </html>
