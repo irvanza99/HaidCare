@@ -1,7 +1,7 @@
 // HaidCare service worker: hanya menyimpan berkas aplikasi (shell).
 // Permintaan ke server Apps Script (script.google.com) TIDAK pernah di-cache,
 // karena berisi data siswi yang tidak boleh tersimpan di perangkat.
-const VERSI_CACHE = 'haidcare-shell-1.5.12';
+const VERSI_CACHE = 'haidcare-shell-1.5.13';
 const BERKAS_SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 
 self.addEventListener('install', function (event) {
