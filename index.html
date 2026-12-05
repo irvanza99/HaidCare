@@ -578,7 +578,7 @@ HAL.beranda=function(r,g){
   var h='<header class="top home"><button class="ib" data-a="laci" aria-label="Menu">'+ik('menu',25)+'</button><h1>'+'<span class="lencana">'+logo(30)+'</span>HaidCare</h1><button class="ib" data-a="ke" data-n="perhatian" aria-label="Perlu perhatian">'+ik('lonceng',23)+(perlu?'<span class="dot">'+perlu+'</span>':'')+'</button></header><main>'+
   '<h2>Dashboard</h2><p class="sub">'+esc(konf().namaMadrasah)+'</p>'+(konf().mode!=='PRODUKSI'?'<span class="tag">Mode uji coba · pakai data contoh</span>':'');
   if(admin()||pencatat()){
-    var pk=(pencatat()&&d.perKelas&&d.perKelas.length)?'<h3>Ringkasan per Kelas</h3><div class="pk">'+d.perKelas.map(function(c){ return '<button class="pkrow" data-a="kelasPantau" data-k="'+esc(c.id)+'"><b>'+esc(c.nama)+'</b><span>'+c.total+' siswi</span><span class="'+(c.haid?'h':'')+'">'+c.haid+' haid</span>'+(c.belum?'<span class="b">'+c.belum+' belum dicatat</span>':'')+ik('kanan',16)+'</button>'; }).join('')+'</div>':'';
+    var pk=(pencatat()&&d.perKelas&&d.perKelas.length)?'<h3>Ringkasan per Kelas</h3><div class="pk">'+d.perKelas.map(function(c){ return '<button class="pkrow" data-a="kelasPantau" data-k="'+esc(c.id)+'"><b>'+esc(c.nama)+'</b><span>'+c.total+' siswi</span><span class="'+(c.haid?'h':'')+'">'+c.haid+' haid</span>'+(c.belum?'<span class="b">'+c.belum+' belum ditandai</span>':'')+ik('kanan',16)+'</button>'; }).join('')+'</div>':'';
     h+='<div class="cards">'+kartu('green','<span style="color:#1f8f4e">'+ik('data',30)+'</span>',d.siswiAktif,'Total Siswi Aktif','data-a="tab" data-n="data"')+
     kartu('pink',tetes(30),d.sedangHaid,'Sedang Haid Hari Ini',pencatat()?'data-a="tab" data-n="pemantauan"':'')+
     kartu('blue','<span style="color:#2f6fd6">'+ik('kal',30)+'</span>',d.belumDitandai,'Belum Dicatat Hari Ini',pencatat()?'data-a="tab" data-n="pemantauan"':'')+
@@ -644,7 +644,7 @@ function isiPemantauanHarian(r){
   });
   var sedang=0, belum=0;
   l.forEach(function(s){ var h=st(s); if(h.sedangHaid){ sedang++; if(!h.ditandaiHariIni) belum++; } });
-  var info='<p class="mu"><b>'+l.length+'</b> siswi'+(r.k?' di kelas '+esc(namaKelasDari(r.k)):'')+' · <b>'+sedang+'</b> sedang haid'+(belum?' · '+belum+' belum dicatat hari ini':'')+'</p>';
+  var info='<p class="mu"><b>'+l.length+'</b> siswi'+(r.k?' di kelas '+esc(namaKelasDari(r.k)):'')+' · <b>'+sedang+'</b> sedang haid'+(belum?' · '+belum+' belum ditandai hari ini':'')+'</p>';
   return info+l.map(function(s){
     var h=st(s), aktif=!!h.sedangHaid, sudah=!!h.ditandaiHariIni;
     var hk=aktif?Math.round((Date.parse(hariIni())-Date.parse(h.mulai))/864e5)+1:0;
@@ -698,7 +698,7 @@ function halRekapData(){
   var kaki='<tr><td>Total</td><td class="n">'+tot.aktif+'</td>'+(pj?'<td class="n">'+tot.haid+'</td><td class="n">'+tot.belum+'</td>':'<td class="n">'+tot.non+'</td>')+'</tr>';
   return '<div class="two"><div class="sq green"><small>Total Siswi Aktif</small><b>'+tot.aktif+'</b></div><div class="sq blue"><small>Jumlah Kelas</small><b>'+kel.length+'</b></div></div>'+
     '<h3>Rekap per Kelas</h3><table class="rekap"><thead><tr><th>Kelas</th><th class="n">Siswi</th>'+kolom+'</tr></thead><tbody>'+badan+'</tbody><tfoot>'+kaki+'</tfoot></table>'+
-    '<p class="mu">Jumlah siswi aktif per kelas. Ketuk baris kelas untuk membuka daftar siswinya di Harian.'+(pj?' Haid: sedang haid saat ini. Belum dicatat: belum ditandai hari ini.':'')+'</p>'+tombol;
+    '<p class="mu">Jumlah siswi aktif per kelas. Ketuk baris kelas untuk membuka daftar siswinya di Harian.'+(pj?' Haid: sedang haid saat ini. Belum ditandai: sedang haid dan belum ditandai hari ini.':'')+'</p>'+tombol;
 }
 HAL.data=function(r){
   if(!r.pilih) return hal('Data Siswi',halRekapData());
