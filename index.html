@@ -846,7 +846,7 @@ HAL.kalender=function(r,g){
     for(var i=0;i<geser;i++) sel+='<div></div>';
     for(var d=1;d<=jml;d++){
       var t=r.bulan+'-'+(d<10?'0':'')+d;
-      var haid=h.catatan.some(function(c){ return t>=c.mulai && t<=(c.selesai||c.mulai); });
+      var haid=h.catatan.some(function(c){ return t>=c.mulai && t<=(c.selesai||kini); });
       var est=!haid && e && t>=e.awal && t<=e.akhir;
       sel+='<div><span class="'+(haid?'haid ':'')+(est?'est ':'')+(t===kini?'today':'')+'"'+(haid?' title="Haid"':est?' title="Perkiraan"':'')+'>'+d+'</span></div>';
     }
