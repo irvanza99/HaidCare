@@ -189,6 +189,7 @@ ol.langkah{padding-left:20px;font-size:14px}ol.langkah li{margin-bottom:12px}
 .daily-actions{margin:0;flex:0 0 auto;gap:4px;flex-wrap:nowrap;align-items:center}
 .daily-actions .mini{min-height:32px;padding:4px 9px;font-size:12px;white-space:nowrap}
 .tglpilih{font-size:11.5px;margin-right:0}
+.tglpilih.ikon{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid #cdb9e8;border-radius:8px;color:#522382;background:var(--lv2);flex:none}
 }
 </style>
 </head>
@@ -650,14 +651,14 @@ function isiPemantauanHarian(r){
     var hk=aktif?Math.round((Date.parse(hariIni())-Date.parse(h.mulai))/864e5)+1:0;
     var baris1=aktif?'Haid hari ke-'+hk:(sudah?(h.statusHariIni==='BERHENTI'?'Berhenti hari ini':'Tercatat hari ini'):'Belum haid');
     var baris2=(h.kebiasaan?'Kebiasaan '+h.kebiasaan+' hari':'')+(awal?(h.kebiasaan?' · ':'')+'Mulai lebih awal':'');
-    var ket='<span style="display:block;font-weight:600;color:'+(aktif?'#8a1f4f':'#6b6478')+'">'+baris1+(menunggu(s.id)?' · menunggu sinkron':'')+'</span>'+(baris2?'<span style="display:block;color:#5b3a8c">'+baris2+'</span>':'');
+    var ket='<span style="font-weight:600;color:'+(aktif?'#8a1f4f':'#6b6478')+'">'+baris1+(menunggu(s.id)?' · menunggu sinkron':'')+'</span>'+(baris2?' <span style="color:#5b3a8c;white-space:nowrap">· '+baris2+'</span>':'');
     var pilih=pilihTgl(s.id);
     var tombolHaid='<button class="mini primary" data-a="tandaiHaid" data-id="'+esc(s.id)+'">Catat Haid</button>';
     var tombolBerhenti='<button class="mini danger" data-a="tandaiBerhenti" data-id="'+esc(s.id)+'">Berhenti</button>';
-    var pilihan='<label class="tglpilih">'+(pilih===hariIni()?'hari ini':tgl(pilih))+'<input type="date" class="tglin" data-id="'+esc(s.id)+'" value="'+pilih+'" max="'+hariIni()+'"></label>';
+    var pilihan='<label class="tglpilih ikon" title="Pilih tanggal" aria-label="Pilih tanggal, '+(pilih===hariIni()?'hari ini':tgl(pilih))+'">'+(pilih===hariIni()?ik('kal',18):tgl(pilih))+'<input type="date" class="tglin" data-id="'+esc(s.id)+'" value="'+pilih+'" max="'+hariIni()+'"></label>';
     var aksi=pilihan+(aktif?tombolBerhenti:tombolHaid);
     var lewat=!!h.lewatKebiasaan, awal=!!h.awalPola&&!lewat;
-    return '<div class="daily-item'+(lewat?' lewat':(awal?' awal':(aktif?' haid':'')))+'"><button class="daily-open" data-a="siswi" data-ke="riwayat" data-id="'+esc(s.id)+'">'+avatar(s.nama)+'<span class="grow"><b>'+esc(s.nama)+'</b> <span style="color:#8a8197;font-size:11.5px;font-weight:500">'+esc(s.kelas)+'</span><small style="display:block">'+ket+'</small></span></button><div class="daily-actions">'+aksi+'</div></div>';
+    return '<div class="daily-item'+(lewat?' lewat':(awal?' awal':(aktif?' haid':'')))+'"><button class="daily-open" data-a="siswi" data-ke="riwayat" data-id="'+esc(s.id)+'">'+avatar(s.nama)+'<span class="grow"><b style="display:inline">'+esc(s.nama)+'</b> <span style="color:#8a8197;font-size:11.5px;font-weight:500">'+esc(s.kelas)+'</span><small style="display:block">'+ket+'</small></span></button><div class="daily-actions">'+aksi+'</div></div>';
   }).join('');
 }
 function isiHalamanPemantauan(r){
